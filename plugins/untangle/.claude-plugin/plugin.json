@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "untangle",
+  "version": "1.0.0",
+  "description": "Turn a hard concept, an article, or pasted text into a threaded, collapsible discussion explainer (named voices, an ELI5 asker, inline SVG diagrams, and an optional live simulator) as a single self-contained HTML page. Useful for educational content built from source material.",
+  "author": {
+    "name": "Tom Cannon"
+  },
+  "homepage": "https://github.com/REPLACE_ME/untangle-explainer",
+  "repository": "https://github.com/REPLACE_ME/untangle-explainer",
+  "license": "MIT",
+  "keywords": ["education", "explainer", "teaching", "eli5", "html", "skill"]
+}

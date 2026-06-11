@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "untangle-skills",
+  "owner": {
+    "name": "Tom Cannon"
+  },
+  "metadata": {
+    "description": "Educational explainer skills for Claude.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "untangle",
+      "source": "./plugins/untangle",
+      "description": "Turn a hard concept, an article, or pasted text into a threaded, collapsible discussion explainer (named voices, an ELI5 asker, inline SVG diagrams, and an optional live simulator) as a single self-contained HTML page.",
+      "version": "1.0.0",
+      "category": "education"
+    }
+  ]
+}

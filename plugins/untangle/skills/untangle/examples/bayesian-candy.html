@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untangle — Why Bayesian learning stays humble</title>
+<style>
+/* ===========================================================================
+   Untangle — hard ideas, talked through.
+   Canonical stylesheet for the threaded-discussion explainer format.
+   Generated explainers inline this file. Edit here; outputs copy it verbatim.
+   =========================================================================== */
+
+:root {
+  --bg: #14161a;
+  --surface: #1c1f25;
+  --surface-2: #232730;
+  --ink: #e6e8ec;
+  --ink-soft: #9aa0ab;
+  --ink-faint: #6b7280;
+  --line: #2c313b;
+  --line-2: #3a414e;
+  --spine: #39404c;
+  --link: #6db3ff;
+  --highlight: #ffd34e;
+  --highlight-ink: #2a2200;
+  --c-guide: #2bb3a3;
+  --c-specialist: #8b7bf0;
+  --c-curious: #f0a83c;
+  --c-learner: #ef6f9b;
+  --radius: 12px;
+  --radius-sm: 7px;
+  --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #eceef1;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --ink: #1b1e24;
+  --ink-soft: #5c626d;
+  --ink-faint: #8b919b;
+  --line: #e3e6ea;
+  --line-2: #cdd2d9;
+  --spine: #d2d7de;
+  --link: #1763c4;
+  --highlight: #ffe27a;
+  --highlight-ink: #4a3a00;
+  --c-guide: #11897c;
+  --c-specialist: #6a55d6;
+  --c-curious: #b9760f;
+  --c-learner: #cf4d7d;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px;
+  padding: 0 5px; font-family: var(--font-mono); font-size: .86em;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 26px 16px 96px; }
+
+/* ---- masthead ---------------------------------------------------------- */
+.mast { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.mark { display: flex; align-items: center; gap: 9px; }
+.mark svg { width: 26px; height: 26px; }
+.mark .word { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: .2px; }
+.mark .tag { color: var(--ink-soft); font-size: 12.5px; border-left: 1px solid var(--line-2); padding-left: 10px; }
+.mast .spacer { flex: 1; }
+.theme-btn {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--line-2); }
+
+/* ---- topic header ------------------------------------------------------ */
+.topic { margin-bottom: 8px; }
+.topic .eyebrow {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--c-guide); margin-bottom: 9px;
+}
+.topic h1 { font-family: var(--font-display); font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 12px; }
+.topic .frame { color: var(--ink-soft); font-size: 15.5px; margin: 0 0 14px; }
+.topic .meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-faint); font-size: 12.5px; align-items: center; }
+.topic .meta b { color: var(--ink-soft); font-weight: 600; }
+.divider { height: 1px; background: var(--line); margin: 20px 0 6px; border: 0; }
+
+/* ---- thread ------------------------------------------------------------ */
+.thread { display: flex; flex-direction: column; }
+.msg { display: flex; gap: 12px; padding-top: 16px; }
+.msg[data-role="guide"]      { --role: var(--c-guide); }
+.msg[data-role="specialist"] { --role: var(--c-specialist); }
+.msg[data-role="curious"]    { --role: var(--c-curious); }
+.msg[data-role="learner"]    { --role: var(--c-learner); }
+
+.spine { flex: none; width: 32px; display: flex; flex-direction: column; align-items: center; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--role) 22%, var(--surface));
+  color: var(--role); border: 1.5px solid color-mix(in srgb, var(--role) 55%, transparent);
+}
+.line {
+  width: 2px; flex: 1; min-height: 10px; margin-top: 8px; border-radius: 2px;
+  background: var(--spine); cursor: pointer;
+}
+.line:hover { background: var(--role); }
+
+.msg-main { min-width: 0; flex: 1; }
+.msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.who { font-weight: 700; color: var(--ink); }
+.role-badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--role); background: color-mix(in srgb, var(--role) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--role) 35%, transparent);
+  padding: 1px 7px; border-radius: 4px;
+}
+.msg-head .dot { color: var(--ink-faint); }
+.msg-head time { color: var(--ink-faint); font-size: 12px; }
+.chev {
+  margin-left: auto; background: none; border: 0; color: var(--ink-faint);
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 4px;
+}
+.chev:hover { color: var(--ink); }
+
+.msg-body { margin: 6px 0 8px; }
+.msg-body > p:first-child { margin-top: 4px; }
+.msg-body p { margin: 9px 0; }
+
+.msg-foot { display: flex; gap: 16px; align-items: center; font-size: 12.5px; color: var(--ink-faint); font-weight: 600; }
+.helped {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
+  color: var(--ink-soft); font: inherit; padding: 2px 0;
+}
+.helped i { font-style: normal; filter: grayscale(1) opacity(.7); transition: filter .15s; }
+.helped b { color: var(--ink-soft); }
+.helped:hover { color: var(--ink); }
+.helped.on { color: var(--c-curious); }
+.helped.on i { filter: none; }
+.helped.on b { color: var(--c-curious); }
+.msg-foot .act { cursor: pointer; }
+.msg-foot .act:hover { color: var(--ink); }
+
+.replies { margin-top: 2px; }
+
+/* collapsed */
+.msg.collapsed > .msg-main > .msg-body,
+.msg.collapsed > .msg-main > .msg-foot,
+.msg.collapsed > .msg-main > .replies { display: none; }
+.msg.collapsed > .spine .line { visibility: hidden; }
+.msg.collapsed .msg-head { opacity: .72; }
+
+/* ---- key insight highlight (the "untangle" moment) --------------------- */
+.key {
+  background: var(--highlight); color: var(--highlight-ink);
+  padding: 1px 5px; border-radius: 4px; font-weight: 600;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.callout {
+  background: var(--surface-2); border-left: 3px solid var(--role, var(--c-guide));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; margin: 12px 0; font-size: 14.5px;
+}
+
+/* ---- figures ----------------------------------------------------------- */
+figure { margin: 14px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; text-align: center; }
+.svg-label { font: 600 12px var(--font); }
+.svg-sub { font: 400 11px var(--font); }
+
+table.mini { border-collapse: collapse; margin: 10px 0; font-size: 13.5px; width: 100%; }
+table.mini td, table.mini th { border: 1px solid var(--line); padding: 4px 10px; text-align: center; }
+table.mini th { background: var(--surface-2); font-weight: 700; }
+
+/* ---- "try it" interactive card ----------------------------------------- */
+.tryit {
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius);
+  margin: 16px 0; overflow: hidden;
+}
+.tryit-head {
+  display: flex; align-items: center; gap: 9px; padding: 11px 16px;
+  border-bottom: 1px solid var(--line); background: var(--surface-2);
+  font-weight: 700; font-size: 13.5px;
+}
+.tryit-head .pill {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--highlight-ink); background: var(--highlight); padding: 1px 8px; border-radius: 4px;
+}
+.tryit-body { padding: 16px; }
+
+.bars { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+.bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.bar-row .lab { width: 92px; flex: none; color: var(--ink-soft); }
+.bar-row .lab b { color: var(--ink); font-weight: 600; }
+.track { flex: 1; height: 18px; background: var(--surface-2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.fill { height: 100%; width: 0; border-radius: 4px 0 0 4px; transition: width .45s cubic-bezier(.4,0,.2,1); }
+.fill.h1 { background: #818892; } .fill.h2 { background: #4d8fd6; } .fill.h3 { background: #2bb3a3; }
+.fill.h4 { background: #d99a2e; } .fill.h5 { background: #e0673c; }
+.bar-row .pct { width: 46px; flex: none; text-align: right; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 14px; }
+.controls label { font-size: 12.5px; color: var(--ink-soft); }
+.controls select, .controls button {
+  font: inherit; font-size: 13px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2); padding: 7px 12px;
+}
+.controls button.primary { background: var(--c-guide); color: #042; border-color: transparent; font-weight: 700; }
+[data-theme="light"] .controls button.primary { color: #fff; }
+.controls button:hover { border-color: var(--ink-soft); }
+.controls button.primary:hover { filter: brightness(1.06); }
+
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 9px 12px; }
+.stat .k { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; }
+.stat .v { font-size: 19px; font-weight: 700; font-family: var(--font-mono); margin-top: 2px; }
+.stat.bayes .v { color: var(--c-guide); }
+.stat.map .v { color: var(--c-specialist); }
+.candychip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft);
+  margin-left: auto;
+}
+.candychip .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+/* ---- footer ------------------------------------------------------------ */
+.colophon { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 12.5px; }
+.colophon b { color: var(--ink-soft); }
+
+/* ---- responsive / a11y ------------------------------------------------- */
+@media (max-width: 560px) {
+  .topic h1 { font-size: 24px; }
+  .bar-row .lab { width: 70px; }
+  .spine { width: 26px; } .avatar { width: 26px; height: 26px; font-size: 10px; }
+}
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- masthead -->
+  <header class="mast">
+    <span class="mark">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M5 9c6 0 6 14 12 14s6-14 10-14" stroke="var(--c-specialist)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M5 20c5 0 7-11 11-11s6 11 11 11" stroke="var(--c-guide)" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+        <circle cx="27" cy="6" r="2.4" fill="var(--highlight)"/>
+      </svg>
+      <span class="word">Untangle</span>
+    </span>
+    <span class="tag">hard ideas, talked through</span>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="themeBtn">Light mode</button>
+  </header>
+
+  <!-- topic -->
+  <section class="topic">
+    <div class="eyebrow">Machine learning · Bayesian inference</div>
+    <h1>Why doesn't Bayesian learning just predict using the single most-likely hypothesis?</h1>
+    <p class="frame">A walk through the surprise-candy example from Russell &amp; Norvig — five mystery bags, a fistful of lime sweets, and the reason a good model stays humble even when it has a clear favourite.</p>
+    <div class="meta">
+      <span>📖 Source: <a href="#">AIMA, ch. 20</a></span>
+      <span>·</span>
+      <span><b>5 voices</b></span>
+      <span>·</span>
+      <span>~6 min</span>
+      <span>·</span>
+      <span>1 live demo</span>
+    </div>
+  </section>
+  <hr class="divider">
+
+  <!-- thread -->
+  <div class="thread">
+
+    <!-- 1. Guide frames + sets the table -->
+    <article class="msg" data-role="guide">
+      <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><time>opener</time><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Let's set the table first, because the textbook buries it under notation. You're handed a bag of sweets. There are five <em>kinds</em> of bag in the world, differing only in their cherry-to-lime ratio. The maker also tells you how common each kind is — that last bit is the <strong>prior</strong>.</p>
+          <figure>
+            <svg viewBox="0 0 420 180" role="img" aria-label="Five bags h1 to h5 with cherry/lime proportions and prior probabilities">
+              <g class="svg-label" fill="var(--ink)">
+                <text x="0" y="24">h₁</text><text x="0" y="54">h₂</text><text x="0" y="84">h₃</text><text x="0" y="114">h₄</text><text x="0" y="144">h₅</text>
+              </g>
+              <g>
+                <rect x="44" y="10" width="220" height="20" rx="4" fill="#d24b4b"/>
+                <rect x="44" y="40" width="165" height="20" fill="#d24b4b"/><rect x="209" y="40" width="55" height="20" fill="#7ab648"/>
+                <rect x="44" y="70" width="110" height="20" fill="#d24b4b"/><rect x="154" y="70" width="110" height="20" fill="#7ab648"/>
+                <rect x="44" y="100" width="55" height="20" fill="#d24b4b"/><rect x="99" y="100" width="165" height="20" fill="#7ab648"/>
+                <rect x="44" y="130" width="220" height="20" rx="4" fill="#7ab648"/>
+                <rect x="44" y="10" width="220" height="20" rx="4" fill="none" stroke="var(--line-2)"/>
+                <rect x="44" y="40" width="220" height="20" rx="4" fill="none" stroke="var(--line-2)"/>
+                <rect x="44" y="70" width="220" height="20" rx="4" fill="none" stroke="var(--line-2)"/>
+                <rect x="44" y="100" width="220" height="20" rx="4" fill="none" stroke="var(--line-2)"/>
+                <rect x="44" y="130" width="220" height="20" rx="4" fill="none" stroke="var(--line-2)"/>
+              </g>
+              <g class="svg-sub" fill="var(--ink-soft)" text-anchor="end">
+                <text x="416" y="24">prior 0.10</text><text x="416" y="54">prior 0.20</text>
+                <text x="416" y="84">prior 0.40</text><text x="416" y="114">prior 0.20</text><text x="416" y="144">prior 0.10</text>
+              </g>
+              <g class="svg-sub" fill="var(--ink-soft)">
+                <rect x="44" y="164" width="11" height="11" fill="#d24b4b"/><text x="60" y="173">cherry</text>
+                <rect x="120" y="164" width="11" height="11" fill="#7ab648"/><text x="136" y="173">lime</text>
+              </g>
+            </svg>
+            <figcaption>The five bags. Bar width is the flavour mix; the prior is how often each kind turns up.</figcaption>
+          </figure>
+          <p>The thing you can't see is <span class="key">which bag you're actually holding</span> — call it the hidden variable H. Every sweet you unwrap is a clue. Your whole job is to keep a running belief across the five bags and use it to bet on the next sweet.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="61"><i>💡</i> helpful <b>61</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+
+          <article class="msg" data-role="curious">
+            <div class="spine"><span class="avatar">SA</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Sam</span><span class="role-badge">Curious</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>genuine question, no shame — what even <em>is</em> a "prior"? explain like I'm five 🙏</p></div>
+              <div class="msg-foot"><button class="helped" data-count="40"><i>💡</i> helpful <b>40</b></button><span class="act">Reply</span></div>
+              <div class="replies">
+                <article class="msg" data-role="guide">
+                  <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+                  <div class="msg-main">
+                    <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+                    <div class="msg-body">
+                      <p>Your prior is your hunch <em>before you've opened a single sweet.</em></p>
+                      <p>The maker basically said "most bags I sell are the boring 50/50 kind; the all-one-flavour bags are rare." So before you've seen anything, your best guess for a random bag is the 50/50 one. That hunch — 10/20/40/20/10 across the five — is the prior.</p>
+                      <div class="callout">It's literally the <span class="key">starting heights of your five belief-bars</span>. Everything that follows is just nudging those heights as sweets come out.</div>
+                    </div>
+                    <div class="msg-foot"><button class="helped" data-count="55"><i>💡</i> helpful <b>55</b></button><span class="act">Reply</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </article>
+
+          <article class="msg" data-role="specialist">
+            <div class="spine"><span class="avatar">DV</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Devin</span><span class="role-badge">Specialist · stats</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body">
+                <p>And the "nudging" is one rule, applied over and over. This is Bayes' rule with the ceremony stripped off:</p>
+                <div class="callout"><strong>new belief in a bag</strong> ∝ (chance that bag would produce the sweet you just saw) × (old belief in that bag) — then rescale all five so they sum to 1.</div>
+                <p>If every sweet comes out <strong>lime</strong>, and a bag is fraction <code>p</code> lime, it produces a lime with probability <code>p</code>. So the multipliers are <code>0, 0.25, 0.5, 0.75, 1.0</code>. Watch the bars walk as the limes pile up:</p>
+                <figure>
+                  <svg viewBox="0 0 540 130" role="img" aria-label="Belief in each bag after 0, 1, 2, 3 limes, shifting from h3 toward h5">
+                    <g stroke="var(--line-2)"><line x1="8" y1="90" x2="532" y2="90"/></g>
+                    <g>
+                      <rect x="14" y="75" width="18" height="15" fill="#818892"/><rect x="36" y="60" width="18" height="30" fill="#4d8fd6"/><rect x="58" y="30" width="18" height="60" fill="#2bb3a3"/><rect x="80" y="60" width="18" height="30" fill="#d99a2e"/><rect x="102" y="75" width="18" height="15" fill="#e0673c"/>
+                    </g>
+                    <g>
+                      <rect x="171" y="75" width="18" height="15" fill="#4d8fd6"/><rect x="193" y="30" width="18" height="60" fill="#2bb3a3"/><rect x="215" y="45" width="18" height="45" fill="#d99a2e"/><rect x="237" y="60" width="18" height="30" fill="#e0673c"/>
+                    </g>
+                    <g>
+                      <rect x="306" y="84" width="18" height="6" fill="#4d8fd6"/><rect x="328" y="44" width="18" height="46" fill="#2bb3a3"/><rect x="350" y="38" width="18" height="52" fill="#d99a2e"/><rect x="372" y="44" width="18" height="46" fill="#e0673c"/>
+                    </g>
+                    <g>
+                      <rect x="441" y="88" width="18" height="2" fill="#4d8fd6"/><rect x="463" y="58" width="18" height="32" fill="#2bb3a3"/><rect x="485" y="40" width="18" height="50" fill="#d99a2e"/><rect x="507" y="27" width="18" height="63" fill="#e0673c"/>
+                    </g>
+                    <g class="svg-sub" fill="var(--ink-soft)" text-anchor="middle">
+                      <text x="67" y="106">0 limes</text><text x="213" y="106">1 lime</text><text x="348" y="106">2 limes</text><text x="483" y="106">3 limes</text>
+                    </g>
+                    <g class="svg-sub" fill="var(--ink-soft)" text-anchor="middle">
+                      <text x="67" y="124">h₃ leads</text><text x="213" y="124">h₃ leads</text><text x="348" y="124">h₄ leads</text><text x="483" y="124">h₅ leads</text>
+                    </g>
+                  </svg>
+                  <figcaption>Same five bars (h₁ grey → h₅ orange). Nobody flips a switch — belief just slides.</figcaption>
+                </figure>
+                <p>h₁ (all-cherry) dies the instant the first lime appears — an all-cherry bag <em>cannot</em> make a lime, so its multiplier is 0. <span class="key">That's the entire learning algorithm.</span></p>
+              </div>
+              <div class="msg-foot"><button class="helped" data-count="58"><i>💡</i> helpful <b>58</b></button><span class="act">Reply</span></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. The crux: weighted vote -->
+    <article class="msg" data-role="specialist">
+      <div class="spine"><span class="avatar">DV</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Devin</span><span class="role-badge">Specialist · stats</span><span class="dot">·</span><time>answers the question</time><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Now the actual question. You do <strong>not</strong> predict using your single best bag. You poll all five and weight each by how much you currently believe in it:</p>
+          <div class="callout">P(next = lime) = Σ (that bag's lime-rate) × (your current belief in that bag)</div>
+          <p>After three limes your beliefs are about h₂ 0.01, h₃ 0.21, h₄ 0.36, h₅ 0.42. So:</p>
+          <table class="mini">
+            <tr><th>bag</th><th>lime-rate</th><th>belief</th><th>contributes</th></tr>
+            <tr><td>h₃</td><td>0.50</td><td>0.21</td><td>0.105</td></tr>
+            <tr><td>h₄</td><td>0.75</td><td>0.36</td><td>0.266</td></tr>
+            <tr><td>h₅</td><td>1.00</td><td>0.42</td><td>0.421</td></tr>
+            <tr><th colspan="3">total</th><th>≈ 0.80</th></tr>
+          </table>
+          <p>So even though your favourite is now the all-lime bag, you call lime at only <span class="key">80%, not 100%</span> — because h₃ and h₄ together still hold a third of your belief, and both insist cherry is possible. The hypotheses are middlemen whose opinions you average, not a throne you crown one of them on.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="73"><i>💡</i> helpful <b>73</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+          <article class="msg" data-role="curious">
+            <div class="spine"><span class="avatar">SA</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Sam</span><span class="role-badge">Curious</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>wait so the sweets… <em>vote</em>??</p></div>
+              <div class="msg-foot"><button class="helped" data-count="49"><i>💡</i> helpful <b>49</b></button><span class="act">Reply</span></div>
+              <div class="replies">
+                <article class="msg" data-role="guide">
+                  <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+                  <div class="msg-main">
+                    <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+                    <div class="msg-body">
+                      <p>Close — the <em>bags</em> vote. Picture five advisors, each stubbornly sure of a different lime-rate: 0%, 25%, 50%, 75%, 100%.</p>
+                      <p>You don't fire four and obey one. You ask all five "lime or cherry next?" and take a <span class="key">trust-weighted average</span> of their answers. After three limes you trust the all-lime advisor most, but you haven't fired the 50% and 75% advisors — and they're muttering "cherry's still possible." That hedge is your 80%.</p>
+                    </div>
+                    <div class="msg-foot"><button class="helped" data-count="64"><i>💡</i> helpful <b>64</b></button><span class="act">Reply</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Live simulator -->
+    <article class="msg" data-role="guide">
+      <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><time>stop reading, start drawing</time><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Don't take our word for it — drive it yourself. Leave the true bag on <strong>h₅ (all-lime)</strong> and hit <em>Draw</em> a few times. Watch the orange bar take over, and watch the gap between the two predictions: the <span style="color:var(--c-guide);font-weight:600">Bayesian</span> guess stays humble while <span style="color:var(--c-specialist);font-weight:600">MAP</span> commits hard to 1.00 once it has a favourite. Then try setting the true bag to <strong>h₃</strong> and see how the belief refuses to settle on any single bag.</p>
+
+          <div class="tryit" id="sim">
+            <div class="tryit-head"><span class="pill">Try it</span> Bayesian belief, live <span class="candychip" id="lastDraw"></span></div>
+            <div class="tryit-body">
+              <div class="controls">
+                <label for="trueBag">True bag</label>
+                <select id="trueBag">
+                  <option value="0">h₁ — all cherry</option>
+                  <option value="1">h₂ — 25% lime</option>
+                  <option value="2">h₃ — 50/50</option>
+                  <option value="3">h₄ — 75% lime</option>
+                  <option value="4" selected>h₅ — all lime</option>
+                  <option value="r">🎲 random (hidden)</option>
+                </select>
+                <button class="primary" id="draw1">Draw candy</button>
+                <button id="draw10">Draw ×10</button>
+                <button id="reset">Reset</button>
+              </div>
+              <div class="bars" id="bars"></div>
+              <div class="readout">
+                <div class="stat"><div class="k">Drawn</div><div class="v" id="rDrawn">0</div></div>
+                <div class="stat"><div class="k">Most-likely bag</div><div class="v" id="rMap">h₃</div></div>
+                <div class="stat bayes"><div class="k">Bayesian P(next lime)</div><div class="v" id="rBayes">0.50</div></div>
+                <div class="stat map"><div class="k">MAP says</div><div class="v" id="rMapP">0.50</div></div>
+              </div>
+            </div>
+          </div>
+
+          <p>Three limes in, the two numbers split: Bayesian ≈ 0.80, MAP = 1.00. That split <em>is</em> the lesson — keep going and it closes again, because the runner-up bags fade.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="88"><i>💡</i> helpful <b>88</b></button><span class="act">Reply</span></div>
+      </div>
+    </article>
+
+    <!-- 4. MAP -->
+    <article class="msg" data-role="specialist">
+      <div class="spine"><span class="avatar">DV</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Devin</span><span class="role-badge">Specialist · stats</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Worth saying why anyone would ever take that MAP shortcut. Averaging over <em>every</em> hypothesis is lovely, but five bags is a toy — real problems have millions, or infinitely many. So in practice people keep just the single most-believed one. That's <strong>MAP</strong> (maximum a posteriori): it turns a giant sum into a "find the tallest bar" search.</p>
+          <p>The price is the overconfidence you just watched: after three limes MAP flatly predicts lime with probability <span class="key">1.0</span>, pretending cherry is impossible when it plainly isn't.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="44"><i>💡</i> helpful <b>44</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+          <article class="msg" data-role="learner">
+            <div class="spine"><span class="avatar">JU</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Jules</span><span class="role-badge">Learner</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>so MAP is just lazy Bayesian</p></div>
+              <div class="msg-foot"><button class="helped" data-count="31"><i>💡</i> helpful <b>31</b></button><span class="act">Reply</span></div>
+              <div class="replies">
+                <article class="msg" data-role="specialist">
+                  <div class="spine"><span class="avatar">DV</span><span class="line"></span></div>
+                  <div class="msg-main">
+                    <div class="msg-head"><span class="who">Devin</span><span class="role-badge">Specialist · stats</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+                    <div class="msg-body"><p>Affectionately, yes — and it self-corrects. As data piles up the runner-up bags fade to nothing, so MAP and full Bayesian converge. Lazy is fine when you're data-rich; it bites when you're data-poor (drag the sim down to one or two draws and look at how cocky MAP is).</p></div>
+                    <div class="msg-foot"><button class="helped" data-count="37"><i>💡</i> helpful <b>37</b></button><span class="act">Reply</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. MDL -->
+    <article class="msg" data-role="specialist">
+      <div class="spine"><span class="avatar">PR</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Priya</span><span class="role-badge">Specialist · info theory</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>MDL is just MAP wearing an information-theory hat. Take the log of the MAP score and it splits into two bills, paid in bits:</p>
+          <div class="callout">total cost = (bits to write down the hypothesis) + (bits to write the data, given that hypothesis)</div>
+          <p>So MAP is secretly choosing whatever <span class="key">compresses the data the most</span>. Minimum description length just does that bookkeeping directly instead of through priors and likelihoods. Same winner, more honest about the trade-off.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="35"><i>💡</i> helpful <b>35</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+          <article class="msg" data-role="curious">
+            <div class="spine"><span class="avatar">SA</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Sam</span><span class="role-badge">Curious</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>eli5 the "bits" thing? "compress the data" lost me a bit (heh)</p></div>
+              <div class="msg-foot"><button class="helped" data-count="33"><i>💡</i> helpful <b>33</b></button><span class="act">Reply</span></div>
+              <div class="replies">
+                <article class="msg" data-role="specialist">
+                  <div class="spine"><span class="avatar">PR</span><span class="line"></span></div>
+                  <div class="msg-main">
+                    <div class="msg-head"><span class="who">Priya</span><span class="role-badge">Specialist · info theory</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+                    <div class="msg-body">
+                      <p>Two ways to tell a friend what came out of the bag:</p>
+                      <p><strong>A rule:</strong> "it's the all-lime bag." Three words — and if that's true you needn't describe the sweets at all, the rule already predicts every one. Tiny message.</p>
+                      <p><strong>A lookup table:</strong> "sweet 1 lime, sweet 2 lime, sweet 3 lime…" — you're memorising the data instead of explaining it. Huge message.</p>
+                      <p>MDL says: pick whatever makes the <span class="key">shortest total message</span> (rule + leftover data). That's Occam's razor with a word-count attached — a simple theory that fits wins because it's cheap to state <em>and</em> cheap to back up.</p>
+                    </div>
+                    <div class="msg-foot"><button class="helped" data-count="46"><i>💡</i> helpful <b>46</b></button><span class="act">Reply</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6. ML -->
+    <article class="msg" data-role="specialist">
+      <div class="spine"><span class="avatar">DV</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Devin</span><span class="role-badge">Specialist · stats</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Last rung: <strong>maximum likelihood</strong>. Take MAP and just delete the prior (pretend all five bags are equally common). Now you only ask "which bag best explains what I've seen?" and ignore how plausible the bag was to begin with.</p>
+          <p>Great when the prior is genuinely uninformative, or when you have so much data the prior stops mattering. It face-plants on small samples: see <em>one</em> lime and ML instantly screams "ALL-LIME BAG," because it threw away the hunch that the boring 50/50 bag was the smart default.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="38"><i>💡</i> helpful <b>38</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+          <article class="msg" data-role="guide">
+            <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>Which is the whole point of the prior — it's a seatbelt. It taxes the wild explanations until the data earns them. Drop it and you overfit the first thing you see. "Occam's razor falling out of the maths" just means: simpler hypotheses carry more prior, so they win ties.</p></div>
+              <div class="msg-foot"><button class="helped" data-count="42"><i>💡</i> helpful <b>42</b></button><span class="act">Reply</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7. The meta aha -->
+    <article class="msg" data-role="learner">
+      <div class="spine"><span class="avatar">JU</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Jules</span><span class="role-badge">Learner</span><span class="dot">·</span><time>the part that clicked</time><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>For anyone else who came in drowning: the four names aren't four theories. It's <span class="key">one engine with three budget cuts</span>.</p>
+          <figure>
+            <svg viewBox="0 0 460 200" role="img" aria-label="Ladder of methods from Bayesian at top to maximum likelihood at bottom">
+              <g>
+                <rect x="20" y="12" width="380" height="36" rx="6" fill="#2bb3a322" stroke="#2bb3a3"/>
+                <rect x="20" y="58" width="320" height="36" rx="6" fill="#8b7bf022" stroke="#8b7bf0"/>
+                <rect x="20" y="104" width="260" height="36" rx="6" fill="#4d8fd622" stroke="#4d8fd6"/>
+                <rect x="20" y="150" width="200" height="36" rx="6" fill="#e0673c22" stroke="#e0673c"/>
+              </g>
+              <g class="svg-label" fill="var(--ink)">
+                <text x="32" y="35">Bayesian</text><text x="32" y="81">MAP</text><text x="32" y="127">MDL</text><text x="32" y="173">ML</text>
+              </g>
+              <g class="svg-sub" fill="var(--ink-soft)">
+                <text x="112" y="35">average all the advisors (optimal, pricey)</text>
+                <text x="80" y="81">keep only the loudest advisor</text>
+                <text x="92" y="127">same as MAP, counted in bits</text>
+                <text x="62" y="173">drop the prior entirely</text>
+              </g>
+              <g class="svg-sub" fill="var(--ink-soft)" text-anchor="middle">
+                <text x="432" y="28">most</text><text x="432" y="41">accurate</text>
+                <text x="432" y="160">cheapest</text><text x="432" y="173">/ riskiest</text>
+              </g>
+              <line x1="414" y1="52" x2="414" y2="148" stroke="var(--line-2)" marker-end="url(#arr)"/>
+              <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--ink-soft)"/></marker></defs>
+            </svg>
+            <figcaption>One engine, three budget cuts. Pick the highest rung you can afford.</figcaption>
+          </figure>
+          <p>Average everyone if you can afford it. Back off to the single best guess when you can't (MAP). Count bits if you'd rather think in compression (MDL). Drop the prior only when it's useless or drowned out (ML). That's the chapter.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="96"><i>💡</i> helpful <b>96</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+          <article class="msg" data-role="guide">
+            <div class="spine"><span class="avatar">MA</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Mara</span><span class="role-badge">Guide</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>Nicely put. And the simulator above is the same ladder made physical: the bars are the full Bayesian belief, "most-likely bag" is MAP, and turning off the prior would be ML. Same machine, different amounts of it.</p></div>
+              <div class="msg-foot"><button class="helped" data-count="51"><i>💡</i> helpful <b>51</b></button><span class="act">Reply</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <footer class="colophon">
+    Made with <b>Untangle</b> — a format for talking hard ideas through. Click any thread line or <code>[–]</code> to collapse a branch.
+  </footer>
+
+</div>
+<script>
+/* Live Bayesian belief simulator — candy/bag example.
+   Self-contained; drives the #sim card in the worked example. */
+(function () {
+  var sim = document.getElementById('sim');
+  if (!sim) return;
+
+  var P = [0, 0.25, 0.5, 0.75, 1.0];        // lime-rate of each bag h1..h5
+  var PRIOR = [0.10, 0.20, 0.40, 0.20, 0.10];
+  var NAMES = ['h\u2081', 'h\u2082', 'h\u2083', 'h\u2084', 'h\u2085'];
+
+  var belief, drawn, limes, trueBag;
+
+  var bars = sim.querySelector('#bars');
+  var sel = sim.querySelector('#trueBag');
+  var last = sim.querySelector('#lastDraw');
+  var rDrawn = sim.querySelector('#rDrawn');
+  var rMap = sim.querySelector('#rMap');
+  var rBayes = sim.querySelector('#rBayes');
+  var rMapP = sim.querySelector('#rMapP');
+
+  for (var i = 0; i < 5; i++) {
+    var lime = Math.round(P[i] * 100);
+    bars.insertAdjacentHTML('beforeend',
+      '<div class="bar-row"><span class="lab"><b>' + NAMES[i] + '</b> ' + lime + '% lime</span>' +
+      '<span class="track"><span class="fill h' + (i + 1) + '" data-i="' + i + '"></span></span>' +
+      '<span class="pct" data-i="' + i + '"></span></div>');
+  }
+  var fills = bars.querySelectorAll('.fill');
+  var pcts = bars.querySelectorAll('.pct');
+
+  function pickTrue() {
+    var v = sel.value;
+    trueBag = (v === 'r') ? Math.floor(Math.random() * 5) : parseInt(v, 10);
+  }
+
+  function argmax(a) {
+    var m = 0;
+    for (var i = 1; i < a.length; i++) if (a[i] > a[m]) m = i;
+    return m;
+  }
+
+  function render() {
+    for (var i = 0; i < 5; i++) {
+      fills[i].style.width = (belief[i] * 100).toFixed(1) + '%';
+      pcts[i].textContent = (belief[i] * 100).toFixed(0) + '%';
+    }
+    var m = argmax(belief);
+    var bayes = 0;
+    for (var j = 0; j < 5; j++) bayes += belief[j] * P[j];
+    rDrawn.textContent = drawn + (drawn ? ' (' + limes + ' lime)' : '');
+    rMap.textContent = NAMES[m];
+    rBayes.textContent = bayes.toFixed(2);
+    rMapP.textContent = P[m].toFixed(2);
+  }
+
+  function chip(isLime) {
+    last.innerHTML = '<span class="dot" style="background:' + (isLime ? '#7ab648' : '#d24b4b') +
+      '"></span> last: ' + (isLime ? 'lime' : 'cherry');
+  }
+
+  function drawOne() {
+    var isLime = Math.random() < P[trueBag];
+    var s = 0;
+    for (var i = 0; i < 5; i++) { belief[i] *= isLime ? P[i] : (1 - P[i]); s += belief[i]; }
+    if (s > 0) for (var k = 0; k < 5; k++) belief[k] /= s;
+    drawn++; if (isLime) limes++;
+    return isLime;
+  }
+
+  function reset() {
+    belief = PRIOR.slice(); drawn = 0; limes = 0;
+    pickTrue();
+    last.innerHTML = '';
+    render();
+  }
+
+  sim.querySelector('#draw1').addEventListener('click', function () { chip(drawOne()); render(); });
+  sim.querySelector('#draw10').addEventListener('click', function () {
+    var lastLime;
+    for (var n = 0; n < 10; n++) lastLime = drawOne();
+    chip(lastLime); render();
+  });
+  sim.querySelector('#reset').addEventListener('click', reset);
+  sel.addEventListener('change', reset);
+
+  reset();
+})();
+
+</script>
+<script>
+/* ===========================================================================
+   Untangle — core behaviors (collapse threads, helpful counter, theme).
+   Self-contained, no dependencies. Inlined into generated explainers.
+   =========================================================================== */
+(function () {
+  var thread = document.querySelector('.thread');
+
+  /* Collapse a message + its replies. Triggered by the chevron or the spine line. */
+  function toggle(msg) {
+    var collapsed = msg.classList.toggle('collapsed');
+    var chev = msg.querySelector(':scope > .msg-main > .msg-head > .chev');
+    if (chev) {
+      chev.textContent = collapsed ? '[+]' : '[–]';
+      chev.setAttribute('aria-expanded', String(!collapsed));
+    }
+  }
+
+  if (thread) {
+    thread.addEventListener('click', function (e) {
+      var t = e.target;
+
+      if (t.classList.contains('chev') || t.classList.contains('line')) {
+        var msg = t.closest('.msg');
+        if (msg) { toggle(msg); e.preventDefault(); }
+        return;
+      }
+
+      /* "helpful 💡" counter — toggles a personal +1 (no server, session only). */
+      var helped = t.closest('.helped');
+      if (helped) {
+        var b = helped.querySelector('b');
+        var base = parseInt(helped.dataset.count || '0', 10);
+        var on = helped.classList.toggle('on');
+        b.textContent = base + (on ? 1 : 0);
+      }
+    });
+
+    /* keyboard: Enter/Space on a focused chevron */
+    thread.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('chev')) {
+        var msg = e.target.closest('.msg');
+        if (msg) { toggle(msg); e.preventDefault(); }
+      }
+    });
+  }
+
+  /* Theme toggle (dark <-> light) */
+  var btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var light = root.getAttribute('data-theme') === 'light';
+      root.setAttribute('data-theme', light ? 'dark' : 'light');
+      btn.textContent = light ? 'Light mode' : 'Dark mode';
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

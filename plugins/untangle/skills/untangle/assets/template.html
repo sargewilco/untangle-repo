@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untangle — TOPIC</title>
+<style>
+/* ===========================================================================
+   Untangle — hard ideas, talked through.
+   Canonical stylesheet for the threaded-discussion explainer format.
+   Generated explainers inline this file. Edit here; outputs copy it verbatim.
+   =========================================================================== */
+
+:root {
+  --bg: #14161a;
+  --surface: #1c1f25;
+  --surface-2: #232730;
+  --ink: #e6e8ec;
+  --ink-soft: #9aa0ab;
+  --ink-faint: #6b7280;
+  --line: #2c313b;
+  --line-2: #3a414e;
+  --spine: #39404c;
+  --link: #6db3ff;
+  --highlight: #ffd34e;
+  --highlight-ink: #2a2200;
+  --c-guide: #2bb3a3;
+  --c-specialist: #8b7bf0;
+  --c-curious: #f0a83c;
+  --c-learner: #ef6f9b;
+  --radius: 12px;
+  --radius-sm: 7px;
+  --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #eceef1;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --ink: #1b1e24;
+  --ink-soft: #5c626d;
+  --ink-faint: #8b919b;
+  --line: #e3e6ea;
+  --line-2: #cdd2d9;
+  --spine: #d2d7de;
+  --link: #1763c4;
+  --highlight: #ffe27a;
+  --highlight-ink: #4a3a00;
+  --c-guide: #11897c;
+  --c-specialist: #6a55d6;
+  --c-curious: #b9760f;
+  --c-learner: #cf4d7d;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px;
+  padding: 0 5px; font-family: var(--font-mono); font-size: .86em;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 26px 16px 96px; }
+
+/* ---- masthead ---------------------------------------------------------- */
+.mast { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.mark { display: flex; align-items: center; gap: 9px; }
+.mark svg { width: 26px; height: 26px; }
+.mark .word { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: .2px; }
+.mark .tag { color: var(--ink-soft); font-size: 12.5px; border-left: 1px solid var(--line-2); padding-left: 10px; }
+.mast .spacer { flex: 1; }
+.theme-btn {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--line-2); }
+
+/* ---- topic header ------------------------------------------------------ */
+.topic { margin-bottom: 8px; }
+.topic .eyebrow {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--c-guide); margin-bottom: 9px;
+}
+.topic h1 { font-family: var(--font-display); font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 12px; }
+.topic .frame { color: var(--ink-soft); font-size: 15.5px; margin: 0 0 14px; }
+.topic .meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-faint); font-size: 12.5px; align-items: center; }
+.topic .meta b { color: var(--ink-soft); font-weight: 600; }
+.divider { height: 1px; background: var(--line); margin: 20px 0 6px; border: 0; }
+
+/* ---- thread ------------------------------------------------------------ */
+.thread { display: flex; flex-direction: column; }
+.msg { display: flex; gap: 12px; padding-top: 16px; }
+.msg[data-role="guide"]      { --role: var(--c-guide); }
+.msg[data-role="specialist"] { --role: var(--c-specialist); }
+.msg[data-role="curious"]    { --role: var(--c-curious); }
+.msg[data-role="learner"]    { --role: var(--c-learner); }
+
+.spine { flex: none; width: 32px; display: flex; flex-direction: column; align-items: center; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--role) 22%, var(--surface));
+  color: var(--role); border: 1.5px solid color-mix(in srgb, var(--role) 55%, transparent);
+}
+.line {
+  width: 2px; flex: 1; min-height: 10px; margin-top: 8px; border-radius: 2px;
+  background: var(--spine); cursor: pointer;
+}
+.line:hover { background: var(--role); }
+
+.msg-main { min-width: 0; flex: 1; }
+.msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.who { font-weight: 700; color: var(--ink); }
+.role-badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--role); background: color-mix(in srgb, var(--role) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--role) 35%, transparent);
+  padding: 1px 7px; border-radius: 4px;
+}
+.msg-head .dot { color: var(--ink-faint); }
+.msg-head time { color: var(--ink-faint); font-size: 12px; }
+.chev {
+  margin-left: auto; background: none; border: 0; color: var(--ink-faint);
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 4px;
+}
+.chev:hover { color: var(--ink); }
+
+.msg-body { margin: 6px 0 8px; }
+.msg-body > p:first-child { margin-top: 4px; }
+.msg-body p { margin: 9px 0; }
+
+.msg-foot { display: flex; gap: 16px; align-items: center; font-size: 12.5px; color: var(--ink-faint); font-weight: 600; }
+.helped {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
+  color: var(--ink-soft); font: inherit; padding: 2px 0;
+}
+.helped i { font-style: normal; filter: grayscale(1) opacity(.7); transition: filter .15s; }
+.helped b { color: var(--ink-soft); }
+.helped:hover { color: var(--ink); }
+.helped.on { color: var(--c-curious); }
+.helped.on i { filter: none; }
+.helped.on b { color: var(--c-curious); }
+.msg-foot .act { cursor: pointer; }
+.msg-foot .act:hover { color: var(--ink); }
+
+.replies { margin-top: 2px; }
+
+/* collapsed */
+.msg.collapsed > .msg-main > .msg-body,
+.msg.collapsed > .msg-main > .msg-foot,
+.msg.collapsed > .msg-main > .replies { display: none; }
+.msg.collapsed > .spine .line { visibility: hidden; }
+.msg.collapsed .msg-head { opacity: .72; }
+
+/* ---- key insight highlight (the "untangle" moment) --------------------- */
+.key {
+  background: var(--highlight); color: var(--highlight-ink);
+  padding: 1px 5px; border-radius: 4px; font-weight: 600;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.callout {
+  background: var(--surface-2); border-left: 3px solid var(--role, var(--c-guide));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; margin: 12px 0; font-size: 14.5px;
+}
+
+/* ---- figures ----------------------------------------------------------- */
+figure { margin: 14px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; text-align: center; }
+.svg-label { font: 600 12px var(--font); }
+.svg-sub { font: 400 11px var(--font); }
+
+table.mini { border-collapse: collapse; margin: 10px 0; font-size: 13.5px; width: 100%; }
+table.mini td, table.mini th { border: 1px solid var(--line); padding: 4px 10px; text-align: center; }
+table.mini th { background: var(--surface-2); font-weight: 700; }
+
+/* ---- "try it" interactive card ----------------------------------------- */
+.tryit {
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius);
+  margin: 16px 0; overflow: hidden;
+}
+.tryit-head {
+  display: flex; align-items: center; gap: 9px; padding: 11px 16px;
+  border-bottom: 1px solid var(--line); background: var(--surface-2);
+  font-weight: 700; font-size: 13.5px;
+}
+.tryit-head .pill {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--highlight-ink); background: var(--highlight); padding: 1px 8px; border-radius: 4px;
+}
+.tryit-body { padding: 16px; }
+
+.bars { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+.bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.bar-row .lab { width: 92px; flex: none; color: var(--ink-soft); }
+.bar-row .lab b { color: var(--ink); font-weight: 600; }
+.track { flex: 1; height: 18px; background: var(--surface-2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.fill { height: 100%; width: 0; border-radius: 4px 0 0 4px; transition: width .45s cubic-bezier(.4,0,.2,1); }
+.fill.h1 { background: #818892; } .fill.h2 { background: #4d8fd6; } .fill.h3 { background: #2bb3a3; }
+.fill.h4 { background: #d99a2e; } .fill.h5 { background: #e0673c; }
+.bar-row .pct { width: 46px; flex: none; text-align: right; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 14px; }
+.controls label { font-size: 12.5px; color: var(--ink-soft); }
+.controls select, .controls button {
+  font: inherit; font-size: 13px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2); padding: 7px 12px;
+}
+.controls button.primary { background: var(--c-guide); color: #042; border-color: transparent; font-weight: 700; }
+[data-theme="light"] .controls button.primary { color: #fff; }
+.controls button:hover { border-color: var(--ink-soft); }
+.controls button.primary:hover { filter: brightness(1.06); }
+
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 9px 12px; }
+.stat .k { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; }
+.stat .v { font-size: 19px; font-weight: 700; font-family: var(--font-mono); margin-top: 2px; }
+.stat.bayes .v { color: var(--c-guide); }
+.stat.map .v { color: var(--c-specialist); }
+.candychip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft);
+  margin-left: auto;
+}
+.candychip .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+/* ---- footer ------------------------------------------------------------ */
+.colophon { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 12.5px; }
+.colophon b { color: var(--ink-soft); }
+
+/* ---- responsive / a11y ------------------------------------------------- */
+@media (max-width: 560px) {
+  .topic h1 { font-size: 24px; }
+  .bar-row .lab { width: 70px; }
+  .spine { width: 26px; } .avatar { width: 26px; height: 26px; font-size: 10px; }
+}
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ============================================================
+       MASTHEAD — keep as-is; it is the Untangle wordmark.
+       ============================================================ -->
+  <header class="mast">
+    <span class="mark">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M5 9c6 0 6 14 12 14s6-14 10-14" stroke="var(--c-specialist)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M5 20c5 0 7-11 11-11s6 11 11 11" stroke="var(--c-guide)" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+        <circle cx="27" cy="6" r="2.4" fill="var(--highlight)"/>
+      </svg>
+      <span class="word">Untangle</span>
+    </span>
+    <span class="tag">hard ideas, talked through</span>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="themeBtn">Light mode</button>
+  </header>
+
+  <!-- ============================================================
+       TOPIC — the question being untangled. eyebrow = field,
+       h1 = the genuine point of confusion (a question, not a label),
+       frame = one plain sentence the Guide would open with.
+       ============================================================ -->
+  <section class="topic">
+    <div class="eyebrow">FIELD · SUBFIELD</div>
+    <h1>The core question, phrased the way a stuck learner would ask it</h1>
+    <p class="frame">One plain-language sentence framing the puzzle, ideally with the concrete example you will use throughout.</p>
+    <div class="meta">
+      <span>📖 Source: <a href="#">title / link</a></span>
+      <span>·</span><span><b>N voices</b></span>
+      <span>·</span><span>~X min</span>
+    </div>
+  </section>
+  <hr class="divider">
+
+  <!-- ============================================================
+       THREAD — one <article class="msg" data-role="..."> per voice.
+       Roles (set the avatar/badge colour): guide | specialist | curious | learner
+       Nest replies inside <div class="replies">.
+       MARKUP CONTRACT for one message:
+
+       <article class="msg" data-role="ROLE">
+         <div class="spine"><span class="avatar">XX</span><span class="line"></span></div>
+         <div class="msg-main">
+           <div class="msg-head">
+             <span class="who">Name</span>
+             <span class="role-badge">Role label</span>
+             <span class="dot">·</span>
+             <button class="chev" aria-expanded="true" aria-label="collapse">[–]</button>
+           </div>
+           <div class="msg-body"> ...paragraphs, figures, callouts... </div>
+           <div class="msg-foot"><button class="helped" data-count="0"><i>💡</i> helpful <b>0</b></button><span class="act">Reply</span></div>
+           <div class="replies"> ...nested .msg... </div>
+         </div>
+       </article>
+
+       Useful inline pieces inside .msg-body:
+         <span class="key">the one phrase the reader must keep</span>   (highlighter sweep)
+         <div class="callout">a boxed rule or definition</div>
+         <code>inline notation</code>
+         <figure><svg viewBox="0 0 W H" role="img" aria-label="...">...</svg><figcaption>...</figcaption></figure>
+         <table class="mini">...</table>
+       Use var(--ink), var(--ink-soft), var(--line-2) inside SVG so diagrams track the theme.
+       ============================================================ -->
+  <div class="thread">
+
+    <article class="msg" data-role="guide">
+      <div class="spine"><span class="avatar">GU</span><span class="line"></span></div>
+      <div class="msg-main">
+        <div class="msg-head"><span class="who">Guide name</span><span class="role-badge">Guide</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+        <div class="msg-body">
+          <p>Frame the problem and introduce the concrete running example. End on the single thing the reader must hold onto: <span class="key">the key idea</span>.</p>
+        </div>
+        <div class="msg-foot"><button class="helped" data-count="0"><i>💡</i> helpful <b>0</b></button><span class="act">Reply</span></div>
+        <div class="replies">
+
+          <article class="msg" data-role="curious">
+            <div class="spine"><span class="avatar">CU</span><span class="line"></span></div>
+            <div class="msg-main">
+              <div class="msg-head"><span class="who">Curious name</span><span class="role-badge">Curious</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+              <div class="msg-body"><p>An honest, naive question that the jargon glosses over — the ELI5 prompt.</p></div>
+              <div class="msg-foot"><button class="helped" data-count="0"><i>💡</i> helpful <b>0</b></button><span class="act">Reply</span></div>
+              <div class="replies">
+                <article class="msg" data-role="specialist">
+                  <div class="spine"><span class="avatar">SP</span><span class="line"></span></div>
+                  <div class="msg-main">
+                    <div class="msg-head"><span class="who">Specialist name</span><span class="role-badge">Specialist · topic</span><span class="dot">·</span><button class="chev" aria-expanded="true" aria-label="collapse">[–]</button></div>
+                    <div class="msg-body"><p>The plain-language answer, then the precise one. Reach for an everyday analogy before any formula.</p></div>
+                    <div class="msg-foot"><button class="helped" data-count="0"><i>💡</i> helpful <b>0</b></button><span class="act">Reply</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </article>
+
+    <!-- OPTIONAL "Try it" interactive card. Drop inside a .msg-body where a
+         tunable parameter / steppable process / updating distribution appears.
+         Wire it with its own <script> before the core script (see examples/candy-sim.js).
+    <div class="tryit" id="sim">
+      <div class="tryit-head"><span class="pill">Try it</span> short label <span class="candychip" id="lastDraw"></span></div>
+      <div class="tryit-body">
+        <div class="controls"> ... select / buttons ... </div>
+        <div class="bars" id="bars"></div>
+        <div class="readout"> ... .stat blocks ... </div>
+      </div>
+    </div>
+    -->
+
+  </div>
+
+  <footer class="colophon">
+    Made with <b>Untangle</b> — a format for talking hard ideas through. Click any thread line or <code>[–]</code> to collapse a branch.
+  </footer>
+</div>
+<!-- If you added a "Try it" card, inline its driver script here, BEFORE the core script. -->
+<script>
+/* ===========================================================================
+   Untangle — core behaviors (collapse threads, helpful counter, theme).
+   Self-contained, no dependencies. Inlined into generated explainers.
+   =========================================================================== */
+(function () {
+  var thread = document.querySelector('.thread');
+
+  /* Collapse a message + its replies. Triggered by the chevron or the spine line. */
+  function toggle(msg) {
+    var collapsed = msg.classList.toggle('collapsed');
+    var chev = msg.querySelector(':scope > .msg-main > .msg-head > .chev');
+    if (chev) {
+      chev.textContent = collapsed ? '[+]' : '[–]';
+      chev.setAttribute('aria-expanded', String(!collapsed));
+    }
+  }
+
+  if (thread) {
+    thread.addEventListener('click', function (e) {
+      var t = e.target;
+
+      if (t.classList.contains('chev') || t.classList.contains('line')) {
+        var msg = t.closest('.msg');
+        if (msg) { toggle(msg); e.preventDefault(); }
+        return;
+      }
+
+      /* "helpful 💡" counter — toggles a personal +1 (no server, session only). */
+      var helped = t.closest('.helped');
+      if (helped) {
+        var b = helped.querySelector('b');
+        var base = parseInt(helped.dataset.count || '0', 10);
+        var on = helped.classList.toggle('on');
+        b.textContent = base + (on ? 1 : 0);
+      }
+    });
+
+    /* keyboard: Enter/Space on a focused chevron */
+    thread.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('chev')) {
+        var msg = e.target.closest('.msg');
+        if (msg) { toggle(msg); e.preventDefault(); }
+      }
+    });
+  }
+
+  /* Theme toggle (dark <-> light) */
+  var btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var light = root.getAttribute('data-theme') === 'light';
+      root.setAttribute('data-theme', light ? 'dark' : 'light');
+      btn.textContent = light ? 'Light mode' : 'Dark mode';
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
